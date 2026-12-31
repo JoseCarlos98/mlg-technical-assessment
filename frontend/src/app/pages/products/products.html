@@ -1,0 +1,45 @@
+<app-module-header
+  title="Artículos"
+  actionLabel="Nuevo artículo"
+  (action)="openCreateModal()">
+</app-module-header>
+
+<div class="filters" [formGroup]="filters">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Buscar artículos</mat-label>
+    <input matInput formControlName="search" placeholder="Código o descripción">
+    <mat-icon matSuffix>search</mat-icon>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Tienda</mat-label>
+    <mat-select formControlName="storeId">
+      <mat-option [value]="null">Todas las tiendas</mat-option>
+
+      @for (store of stores(); track store.id) {
+        <mat-option [value]="store.id">{{ store.branchName }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Disponibilidad</mat-label>
+    <mat-select formControlName="inStock">
+      <mat-option [value]="null">Todos</mat-option>
+      <mat-option [value]="true">Con existencias</mat-option>
+      <mat-option [value]="false">Sin existencias</mat-option>
+    </mat-select>
+  </mat-form-field>
+</div>
+
+<app-data-table
+  [data]="data()"
+  [columns]="columns"
+  [actions]="actions"
+  [pagination]="pagination()"
+  [loading]="loading() || deleting()"
+  (pageChange)="onPageChange($event)"
+  (action)="onTableAction($event)">
+</app-data-table>
+
+

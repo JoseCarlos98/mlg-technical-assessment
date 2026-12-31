@@ -18,6 +18,10 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/stores/stores').then((m) => m.Stores),
       },
       {
+        path: 'articulos',
+        loadComponent: () => import('./pages/products/products').then((m) => m.Products),
+      },
+      {
         path: '',
         redirectTo: 'catalogo',
         pathMatch: 'full',
