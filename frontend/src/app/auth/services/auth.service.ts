@@ -2,9 +2,9 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { catchError, map, Observable, of, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Customer } from '../../shared/interfaces/customer.interface';
 import { LoginRequest, LoginResponse } from '../interfaces/auth.interface';
 import { ApiResponse } from '../../shared/interfaces/general-interfaces';
+import { Customer } from '../../pages/customers/interfaces/customer.interface';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {

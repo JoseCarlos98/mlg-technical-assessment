@@ -1,0 +1,102 @@
+<h2 mat-dialog-title>{{ isEditing ? 'Editar cliente' : 'Nuevo cliente' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()" [attr.aria-busy]="loading()">
+  <mat-dialog-content class="form-content">
+
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre</mat-label>
+        <input matInput formControlName="firstName" maxlength="100">
+
+        @if (form.controls.firstName.hasError('required')) {
+          <mat-error>El nombre es obligatorio.</mat-error>
+        } @else if (form.controls.firstName.hasError('maxlength')) {
+          <mat-error>Máximo 100 caracteres.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Apellido</mat-label>
+        <input matInput formControlName="lastName" maxlength="100">
+
+        @if (form.controls.lastName.hasError('required')) {
+          <mat-error>El apellido es obligatorio.</mat-error>
+        } @else if (form.controls.lastName.hasError('maxlength')) {
+          <mat-error>Máximo 100 caracteres.</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Dirección</mat-label>
+      <textarea matInput formControlName="address" rows="2" maxlength="250"></textarea>
+
+      @if (form.controls.address.hasError('required')) {
+        <mat-error>La dirección es obligatoria.</mat-error>
+      } @else if (form.controls.address.hasError('maxlength')) {
+        <mat-error>Máximo 250 caracteres.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Correo electrónico</mat-label>
+      <input matInput type="email" formControlName="email" maxlength="254" autocomplete="email">
+
+      @if (form.controls.email.hasError('required')) {
+        <mat-error>El correo electrónico es obligatorio.</mat-error>
+      } @else if (form.controls.email.hasError('email')) {
+        <mat-error>Ingresa un correo válido.</mat-error>
+      } @else if (form.controls.email.hasError('maxlength')) {
+        <mat-error>Máximo 254 caracteres.</mat-error>
+      }
+    </mat-form-field>
+
+    @if (!isEditing) {
+      <mat-form-field appearance="outline">
+        <mat-label>Contraseña</mat-label>
+        <input
+          matInput
+          [type]="hidePassword() ? 'password' : 'text'"
+          formControlName="password"
+          maxlength="128"
+          autocomplete="new-password">
+
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          (click)="togglePasswordVisibility()"
+          [attr.aria-label]="hidePassword() ? 'Mostrar contraseña' : 'Ocultar contraseña'">
+          <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+
+        <mat-hint>Mínimo 15 caracteres.</mat-hint>
+
+        @if (form.controls.password.hasError('required')) {
+          <mat-error>La contraseña es obligatoria.</mat-error>
+        } @else if (form.controls.password.hasError('minlength')) {
+          <mat-error>Mínimo 15 caracteres.</mat-error>
+        } @else if (form.controls.password.hasError('maxlength')) {
+          <mat-error>Máximo 128 caracteres.</mat-error>
+        }
+      </mat-form-field>
+    }
+
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close [disabled]="loading()">
+      Cancelar
+    </button>
+
+    <button mat-flat-button type="submit" [disabled]="loading()">
+      @if (loading()) {
+        <mat-spinner diameter="18"></mat-spinner>
+        Guardando...
+      } @else {
+        Guardar
+      }
+    </button>
+  </mat-dialog-actions>
+</form>
+

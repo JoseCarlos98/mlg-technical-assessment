@@ -22,6 +22,10 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/products/products').then((m) => m.Products),
       },
       {
+        path: 'clientes',
+        loadComponent: () => import('./pages/customers/customers').then((m) => m.Customers),
+      },
+      {
         path: '',
         redirectTo: 'catalogo',
         pathMatch: 'full',

@@ -1,4 +1,4 @@
-import { Customer } from '../../shared/interfaces/customer.interface';
+import { Customer } from "../../pages/customers/interfaces/customer.interface";
 
 export interface LoginRequest {
   email: string;
