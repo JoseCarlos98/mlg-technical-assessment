@@ -32,6 +32,34 @@ namespace MLG.Data.Repositories
                 .ToListAsync();
         }
 
+        public async Task<(List<Store> Data, int Total)> GetPaginatedAsync( int page, int limit, string? search) {
+            var query = _context.Stores.AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var term = search.Trim();
+
+                query = query.Where(s =>
+                    s.BranchName.Contains(term) ||
+                    s.Address.Contains(term));
+            }
+
+            var total = await query.CountAsync();
+            var offset = ((long)page - 1) * limit;
+
+            if (offset >= total) return (new List<Store>(), total);
+
+            var stores = await query
+                .OrderBy(s => s.Id)
+                .Skip((int)offset)
+                .Take(limit)
+                .ToListAsync();
+
+            return (stores, total);
+        }
+
+
+
         public Task<Store?> GetByIdAsync(int id)
         {
             return _context.Stores.FirstOrDefaultAsync(s => s.Id == id);
@@ -51,5 +79,6 @@ namespace MLG.Data.Repositories
     
     }
 }
+
 
 

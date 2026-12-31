@@ -22,7 +22,7 @@ namespace MLG.Data.Repositories
         public async Task DeleteAsync(Product product)
         {
             _context.ProductStores.RemoveRange(product.ProductStores.ToList());
-;            _context.Products.Remove(product);
+            _context.Products.Remove(product);
             await _context.SaveChangesAsync();
         }
 
@@ -39,6 +39,50 @@ namespace MLG.Data.Repositories
                 .ThenInclude(ps => ps.Store)
                 .OrderBy(p => p.Id)
                 .ToListAsync();
+        }
+
+        public async Task<(List<Product> Data, int Total)> GetPaginatedAsync(
+            int page,
+            int limit,
+            string? search,
+            int? storeId,
+            bool? inStock)
+        {
+            var query = _context.Products.AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(search)) {
+                var term = search.Trim();
+
+                query = query.Where(p =>
+                    p.Code.Contains(term) ||
+                    p.Description.Contains(term));
+            }
+
+            if (storeId.HasValue) {
+                query = query.Where(p =>
+                    p.ProductStores.Any(ps => ps.StoreId == storeId.Value));
+            }
+
+            if (inStock.HasValue) {
+                query = inStock.Value
+                    ? query.Where(p => p.Stock > 0)
+                    : query.Where(p => p.Stock == 0);
+            }
+
+            var total = await query.CountAsync();
+            var offset = ((long)page - 1) * limit;
+
+            if (offset >= total) return (new List<Product>(), total);
+
+            var products = await query
+                .Include(p => p.ProductStores)
+                .ThenInclude(ps => ps.Store)
+                .OrderBy(p => p.Id)
+                .Skip((int)offset)
+                .Take(limit)
+                .ToListAsync();
+
+            return (products, total);
         }
 
         public Task<Product?> GetByIdAsync(int id)

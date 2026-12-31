@@ -20,6 +20,30 @@ namespace MLG.Business.Services
             return stores.Select(MapToDto).ToList();
         }
 
+        public async Task<PaginatedResponseDto<StoreDto>> GetPaginatedAsync(PaginationQueryDto query)
+        {
+            var (stores, total) = await _storeRepository.GetPaginatedAsync(
+                query.Page,
+                query.Limit,
+                query.Search);
+
+            var totalPages = (int)Math.Ceiling((double)total / query.Limit);
+
+            return new PaginatedResponseDto<StoreDto>
+            {
+                Data = stores.Select(MapToDto).ToList(),
+                Pagination = new PaginationDto
+                {
+                    Page = query.Page,
+                    Limit = query.Limit,
+                    Total = total,
+                    TotalPages = totalPages,
+                    HasNextPage = query.Page < totalPages,
+                    HasPreviousPage = query.Page > 1
+                }
+            };
+        }
+
         public async Task<StoreDto?> GetByIdAsync(int id)
         {
             var store = await _storeRepository.GetByIdAsync(id);
@@ -80,5 +104,7 @@ namespace MLG.Business.Services
         }
     }
 }
+
+
 
 

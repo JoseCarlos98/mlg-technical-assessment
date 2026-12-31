@@ -14,11 +14,14 @@ namespace MLG.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<List<ProductDto>>> GetAll() {
-            var products = await _productService.GetAllAsync();
+        public async Task<ActionResult<PaginatedResponseDto<ProductDto>>> GetAll( [FromQuery] ProductQueryDto query)
+        {
+
+            var products = await _productService.GetPaginatedAsync(query);
 
             return Ok(products);
         }
+
 
         [HttpGet("{id:int}")]
         public async Task<ActionResult<ProductDto>> GetById(int id) {

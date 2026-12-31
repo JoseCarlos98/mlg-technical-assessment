@@ -1,9 +1,16 @@
 ﻿using MLG.Entities;
+
 namespace MLG.Data.Repositories
 {
     public interface IProductRepository
     {
         Task<List<Product>> GetAllAsync();
+        Task<(List<Product> Data, int Total)> GetPaginatedAsync(
+            int page,
+            int limit,
+            string? search,
+            int? storeId,
+            bool? inStock);
 
         Task<Product?> GetByIdAsync(int id);
 
@@ -17,6 +24,5 @@ namespace MLG.Data.Repositories
 
         Task<bool> HasPurchasesAsync(int productId);
     }
-
-
 }
+

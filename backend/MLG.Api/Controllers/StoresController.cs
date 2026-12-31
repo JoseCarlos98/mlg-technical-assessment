@@ -17,8 +17,15 @@ namespace MLG.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<List<StoreDto>>> GetAll()
-        {
+        public async Task<ActionResult<PaginatedResponseDto<StoreDto>>> GetAll( [FromQuery] PaginationQueryDto query) {
+
+            var stores = await _storeService.GetPaginatedAsync(query);
+
+            return Ok(stores);
+        }
+
+        [HttpGet("options")]
+        public async Task<ActionResult<List<StoreDto>>> GetOptions() {
             var stores = await _storeService.GetAllAsync();
 
             return Ok(stores);
@@ -107,6 +114,7 @@ namespace MLG.Api.Controllers
     }
 
 }
+
 
 
 
