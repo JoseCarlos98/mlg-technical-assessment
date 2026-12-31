@@ -1,8 +1,10 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MLG.Business.Services;
 using MLG.Data;
 using MLG.Data.Repositories;
+using MLG.Entities;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,9 +22,12 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<IStoreRepository, StoreRepository>();
 builder.Services.AddScoped<StoreService>();
 
-
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<ProductService>();
+
+builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
+builder.Services.AddScoped<CustomerService>();
+builder.Services.AddScoped<IPasswordHasher<Customer>, PasswordHasher<Customer>>();
 
 
 // Add services to the container.
@@ -43,7 +48,6 @@ builder.Services.AddControllers().ConfigureApiBehaviorOptions(options => {
     });
 
 
-
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
@@ -60,5 +64,7 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+
 
 

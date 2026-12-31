@@ -11,4 +11,8 @@
     <ProjectReference Include="..\MLG.Entities\MLG.Entities.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Identity.Core" Version="10.0.16" />
+  </ItemGroup>
+
 </Project>
