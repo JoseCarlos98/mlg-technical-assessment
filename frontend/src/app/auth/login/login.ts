@@ -40,9 +40,9 @@ export class Login {
     password: ['', [Validators.required, Validators.maxLength(128)]]
   });
 
-  togglePasswordVisibility(): void { this.hidePassword.update(value => !value); }
+  togglePasswordVisibility() { this.hidePassword.update(value => !value); }
 
-  onSubmit(): void {
+  onSubmit() {
     if (this.loading()) return;
 
     if (this.form.invalid) {
@@ -63,7 +63,7 @@ export class Login {
         ? returnUrl
         : '/catalogo';
 
-      void this.router.navigateByUrl(destination);
+       this.router.navigateByUrl(destination);
     });
   }
 }

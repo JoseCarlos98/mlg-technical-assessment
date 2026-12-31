@@ -6,16 +6,22 @@ export const routes: Routes = [
     loadComponent: () => import('./auth/login/login').then(m => m.Login)
   },
   {
-    path: 'catalogo',
-    loadComponent: () => import('./pages/catalog/catalog').then(m => m.Catalog)
-  },
-  {
     path: '',
-    redirectTo: 'catalogo',
-    pathMatch: 'full'
-  },
-  {
-    path: '**',
-    redirectTo: 'catalogo'
+    loadComponent: () => import('./layout/layout').then(m => m.Layout),
+    children: [
+      {
+        path: 'catalogo',
+        loadComponent: () => import('./pages/catalog/catalog').then(m => m.Catalog)
+      },
+      {
+        path: '',
+        redirectTo: 'catalogo',
+        pathMatch: 'full'
+      },
+      {
+        path: '**',
+        redirectTo: 'catalogo'
+      }
+    ]
   }
 ];

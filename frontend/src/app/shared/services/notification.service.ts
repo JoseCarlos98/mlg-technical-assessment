@@ -5,13 +5,13 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 export class NotificationService {
   private readonly snackBar = inject(MatSnackBar);
 
-  success(message: string): void { this.show(message, 'success') }
+  success(message: string) { this.show(message, 'success') }
 
-  error(message: string): void { this.show(message, 'error') }
+  error(message: string) { this.show(message, 'error') }
 
-  warning(message: string): void { this.show(message, 'warning'); }
+  warning(message: string) { this.show(message, 'warning'); }
 
-  private show(message: string, type: 'success' | 'error' | 'warning'): void {
+  private show(message: string, type: 'success' | 'error' | 'warning') {
     this.snackBar.open(message, 'Cerrar', {
       duration: 5000,
       horizontalPosition: 'end',
