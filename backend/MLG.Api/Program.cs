@@ -98,7 +98,18 @@ builder.Services.AddControllers().ConfigureApiBehaviorOptions(options => {
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+// CORS configuration
+var allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>() ?? Array.Empty<string>();
 
+builder.Services.AddCors(options => {
+    options.AddPolicy("Frontend", policy => {
+        policy.WithOrigins(allowedOrigins)
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
 var app = builder.Build();
 
 
@@ -106,7 +117,7 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment()) { app.MapOpenApi(); }
 
 app.UseHttpsRedirection();
-
+app.UseCors("Frontend");
 app.UseAuthentication();
 
 app.UseAuthorization();
