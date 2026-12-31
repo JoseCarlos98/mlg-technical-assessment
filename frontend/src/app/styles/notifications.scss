@@ -1,0 +1,22 @@
+@use '@angular/material' as mat;
+
+@mixin notification($background, $foreground: #ffffff) {
+  @include mat.snack-bar-overrides((
+    container-color: $background,
+    supporting-text-color: $foreground,
+    button-color: $foreground,
+    container-shape: 8px
+  ));
+}
+
+.notification-success {
+  @include notification(#15803d);
+}
+
+.notification-error {
+  @include notification(#b91c1c);
+}
+
+.notification-warning {
+  @include notification(#fbbf24, #422006);
+}

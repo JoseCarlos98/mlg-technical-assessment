@@ -1,1 +1,29 @@
-/* You can add global styles to this file, and also import other style files */
+@use './app/styles/material';
+@use './app/styles/notifications';
+:root {
+  color-scheme: light;
+
+  --color-primary: var(--mat-sys-primary);
+  --color-background: #f5f7fa;
+  --color-surface: #ffffff;
+  --color-text: #1e293b;
+  --color-border: #e2e8f0;
+  --color-success: #15803d;
+  --color-error: #dc2626;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-background);
+  color: var(--color-text);
+  font: var(--mat-sys-body-medium);
+}
