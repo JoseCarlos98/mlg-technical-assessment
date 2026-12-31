@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using MLG.Business.Services;
 using MLG.Data;
+using MLG.Data.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,6 +12,10 @@ var connectionString = builder.Configuration
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(connectionString));
+
+// Dependency injection
+builder.Services.AddScoped<IStoreRepository, StoreRepository>();
+builder.Services.AddScoped<StoreService>();
 
 // Add services to the container.
 builder.Services.AddControllers();
