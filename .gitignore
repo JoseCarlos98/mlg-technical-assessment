@@ -1,0 +1,15 @@
+# .NET
+.vs/
+bin/
+obj/
+*.user
+
+# Angular
+node_modules/
+dist/
+.angular/
+
+# Environment
+.env
+.env.*
+!.env.example
