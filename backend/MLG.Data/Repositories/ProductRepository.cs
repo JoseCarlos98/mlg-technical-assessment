@@ -31,16 +31,6 @@ namespace MLG.Data.Repositories
             return _context.Products.AnyAsync(p => p.Code == code &&(!excludeProductId.HasValue || p.Id != excludeProductId.Value));
         }
 
-        public Task<List<Product>> GetAllAsync()
-        {
-            return _context.Products
-                .AsNoTracking()
-                .Include(p => p.ProductStores)
-                .ThenInclude(ps => ps.Store)
-                .OrderBy(p => p.Id)
-                .ToListAsync();
-        }
-
         public async Task<(List<Product> Data, int Total)> GetPaginatedAsync(
             int page,
             int limit,

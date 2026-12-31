@@ -4,7 +4,6 @@ namespace MLG.Data.Repositories
 {
     public interface IProductRepository
     {
-        Task<List<Product>> GetAllAsync();
         Task<(List<Product> Data, int Total)> GetPaginatedAsync(
             int page,
             int limit,

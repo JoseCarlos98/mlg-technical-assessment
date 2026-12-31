@@ -17,12 +17,6 @@ namespace MLG.Business.Services
             _storeRepository = storeRepository;
         }
 
-        public async Task<List<ProductDto>> GetAllAsync()
-        {
-            var products = await _productRepository.GetAllAsync();
-
-            return products.Select(MapToDto).ToList();
-        }
 
         public async Task<PaginatedResponseDto<ProductDto>> GetPaginatedAsync(ProductQueryDto query) {
             var (products, total) = await _productRepository.GetPaginatedAsync(

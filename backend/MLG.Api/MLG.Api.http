@@ -1,6 +1,13 @@
-@MLG.Api_HostAddress = http://localhost:5225
+@baseUrl = https://localhost:7149
 
-GET {{MLG.Api_HostAddress}}/weatherforecast/
+### Stores
+GET {{baseUrl}}/api/stores
 Accept: application/json
 
-###
+### Products
+GET {{baseUrl}}/api/products
+Accept: application/json
+
+### Customers
+GET {{baseUrl}}/api/customers
+Accept: application/json
