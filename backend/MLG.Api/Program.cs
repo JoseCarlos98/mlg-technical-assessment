@@ -75,6 +75,9 @@ builder.Services.AddScoped<IPasswordHasher<Customer>, PasswordHasher<Customer>>(
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<JwtTokenService>();
 
+builder.Services.AddScoped<IPurchaseRepository, PurchaseRepository>();
+builder.Services.AddScoped<PurchaseService>();
+
 // Add services to the container.
 builder.Services.AddControllers().ConfigureApiBehaviorOptions(options => {
         var defaultFactory = options.InvalidModelStateResponseFactory;
