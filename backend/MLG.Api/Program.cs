@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MLG.Business.Services;
 using MLG.Data;
@@ -25,7 +26,22 @@ builder.Services.AddScoped<ProductService>();
 
 
 // Add services to the container.
-builder.Services.AddControllers();
+builder.Services.AddControllers().ConfigureApiBehaviorOptions(options => {
+        var defaultFactory = options.InvalidModelStateResponseFactory;
+
+        options.InvalidModelStateResponseFactory = context =>
+        {
+            var result = defaultFactory(context);
+
+            if (result is ObjectResult { Value: ValidationProblemDetails details }) {
+                details.Title = "Uno o más datos no son válidos.";
+                details.Detail = "Revisa los campos indicados.";
+            }
+
+            return result;
+        };
+    });
+
 
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
