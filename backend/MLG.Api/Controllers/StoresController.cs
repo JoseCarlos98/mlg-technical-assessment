@@ -2,6 +2,7 @@
 using MLG.Business.DTOs;
 using MLG.Business.Services;
 
+
 namespace MLG.Api.Controllers
 {
     [ApiController]
@@ -10,8 +11,7 @@ namespace MLG.Api.Controllers
     {
         private readonly StoreService _storeService;
 
-        public StoresController(StoreService storeService)
-        {
+        public StoresController(StoreService storeService) {
             _storeService = storeService;
         }
 
@@ -28,13 +28,11 @@ namespace MLG.Api.Controllers
         {
             var store = await _storeService.GetByIdAsync(id);
 
-            if (store == null)
-            {
-                return NotFound();
-            }
+            if (store == null){ return NotFound(); }
 
             return Ok(store);
         }
+
 
         [HttpPost]
         public async Task<ActionResult<StoreDto>> Create([FromBody] StoreRequestDto request)
@@ -44,17 +42,16 @@ namespace MLG.Api.Controllers
             return CreatedAtAction(nameof(GetById), new { id = store.Id }, store);
         }
 
+
         [HttpPut("{id:int}")]
         public async Task<ActionResult<StoreDto>> Update(int id, [FromBody] StoreRequestDto request)
         {
             var store = await _storeService.UpdateAsync(id, request);
 
-            if (store == null)
-            {
-                return NotFound();
-            }
+            if (store == null) { return NotFound(); }
 
             return Ok(store);
+
         }
 
         [HttpDelete("{id:int}")]
@@ -69,6 +66,12 @@ namespace MLG.Api.Controllers
                 StoreDeleteResult.HasProducts => Conflict("The store has associated products."),
                 _ => StatusCode(500)
             };
+
         }
+
     }
+
 }
+
+
+

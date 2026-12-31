@@ -8,7 +8,6 @@ namespace MLG.Entities
         public string BranchName { get; set; } = string.Empty;
         public string Address { get; set; } = string.Empty;
 
-        public ICollection<ProductStore> ProductStores { get; set; }
-            = new List<ProductStore>();
+        public ICollection<ProductStore> ProductStores { get; set; } = new List<ProductStore>();
     }
 }

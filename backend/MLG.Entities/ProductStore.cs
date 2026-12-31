@@ -10,3 +10,4 @@
         public Store Store { get; set; } = null!;
     }
 }
+

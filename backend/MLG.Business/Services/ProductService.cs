@@ -1,0 +1,156 @@
+﻿using MLG.Business.DTOs;
+using MLG.Data.Repositories;
+using MLG.Entities;
+
+namespace MLG.Business.Services
+{
+    public class ProductService
+    {
+        private readonly IProductRepository _productRepository;
+        private readonly IStoreRepository _storeRepository;
+
+        public ProductService(
+            IProductRepository productRepository,
+            IStoreRepository storeRepository)
+        {
+            _productRepository = productRepository;
+            _storeRepository = storeRepository;
+        }
+
+        public async Task<List<ProductDto>> GetAllAsync()
+        {
+            var products = await _productRepository.GetAllAsync();
+
+            return products.Select(MapToDto).ToList();
+        }
+
+        public async Task<ProductDto?> GetByIdAsync(int id)
+        {
+            var product = await _productRepository.GetByIdAsync(id);
+
+            if (product == null){ return null; }
+
+            return MapToDto(product);
+        }
+
+        public async Task<(ProductSaveResult Result, ProductDto? Product)> CreateAsync(
+            ProductRequestDto request)
+        {
+            var code = request.Code.Trim();
+
+            if (await _productRepository.ExistsByCodeAsync(code)){return (ProductSaveResult.DuplicateCode, null);}
+
+            var stores = await GetValidStoresAsync(request.StoreIds);
+
+            if (stores == null) {return (ProductSaveResult.InvalidStore, null);}
+
+            var product = new Product
+            {
+                Code = code,
+                Description = request.Description.Trim(),
+                Price = Math.Round(
+                    request.Price!.Value,
+                    2,
+                    MidpointRounding.AwayFromZero),
+                ImageUrl = request.ImageUrl.Trim(),
+                Stock = request.Stock!.Value,
+                ProductStores = stores.Select(store => new ProductStore
+                {
+                    StoreId = store.Id,
+                    Store = store
+                }).ToList()
+            };
+
+            var createdProduct = await _productRepository.CreateAsync(product);
+
+            return (ProductSaveResult.Success, MapToDto(createdProduct));
+        }
+
+        public async Task<(ProductSaveResult Result, ProductDto? Product)> UpdateAsync(int id, ProductRequestDto request) {
+            var product = await _productRepository.GetByIdAsync(id);
+
+            if (product == null) { return (ProductSaveResult.NotFound, null); }
+
+            var code = request.Code.Trim();
+
+            if (await _productRepository.ExistsByCodeAsync(code, id)){ return (ProductSaveResult.DuplicateCode, null); }
+
+            var stores = await GetValidStoresAsync(request.StoreIds);
+
+            if (stores == null) { return (ProductSaveResult.InvalidStore, null); }
+
+            product.Code = code;
+            product.Description = request.Description.Trim();
+            product.Price = Math.Round(
+                request.Price!.Value,
+                2,
+                MidpointRounding.AwayFromZero);
+            product.ImageUrl = request.ImageUrl.Trim();
+            product.Stock = request.Stock!.Value;
+
+            await _productRepository.UpdateAsync(
+                product,
+                stores.Select(store => store.Id).ToList());
+
+            return (ProductSaveResult.Success, MapToDto(product));
+        }
+
+        public async Task<ProductDeleteResult> DeleteAsync(int id)
+        {
+            var product = await _productRepository.GetByIdAsync(id);
+
+            if (product == null){return ProductDeleteResult.NotFound;}
+
+            if (await _productRepository.HasPurchasesAsync(id)){ return ProductDeleteResult.HasPurchases; }
+
+            await _productRepository.DeleteAsync(product);
+
+            return ProductDeleteResult.Deleted;
+        }
+
+        private async Task<List<Store>?> GetValidStoresAsync(
+            IEnumerable<int> storeIds)
+        {
+            var stores = new List<Store>();
+
+            foreach (var storeId in storeIds.Distinct()) 
+            {
+                var store = await _storeRepository.GetByIdAsync(storeId);
+
+                if (store == null) { return null; }
+
+                stores.Add(store);
+            }
+
+            return stores;
+        }
+
+
+        private static ProductDto MapToDto(Product product)
+        {
+            return new ProductDto
+            {
+                Id = product.Id,
+                Code = product.Code,
+                Description = product.Description,
+                Price = product.Price,
+                ImageUrl = product.ImageUrl,
+                Stock = product.Stock,
+                Stores = product.ProductStores
+                    .Select(ps => new ProductStoreDto
+                    {
+                        StoreId = ps.StoreId,
+                        BranchName = ps.Store.BranchName,
+                        AssignedAt = ps.AssignedAt
+                    })
+                    .ToList()
+            };
+        }
+
+    }
+
+
+}
+
+
+

@@ -2,10 +2,8 @@
 using System.Threading.Tasks;
 using MLG.Entities;
 
-namespace MLG.Data.Repositories
-{
-    public interface IStoreRepository
-    {
+namespace MLG.Data.Repositories{
+    public interface IStoreRepository {
         Task<List<Store>> GetAllAsync();
 
         Task<Store?> GetByIdAsync(int id);
@@ -18,4 +16,5 @@ namespace MLG.Data.Repositories
 
         Task<bool> HasProductsAsync(int storeId);
     }
+
 }

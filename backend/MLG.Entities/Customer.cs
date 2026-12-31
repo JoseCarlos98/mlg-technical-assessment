@@ -11,7 +11,8 @@ namespace MLG.Entities
         public string Email { get; set; } = string.Empty;
         public string PasswordHash { get; set; } = string.Empty;
 
-        public ICollection<CustomerProduct> CustomerProducts { get; set; }
-            = new List<CustomerProduct>();
+        public ICollection<CustomerProduct> CustomerProducts { get; set; } = new List<CustomerProduct>();
     }
 }
+
+

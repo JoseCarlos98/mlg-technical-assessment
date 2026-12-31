@@ -24,10 +24,7 @@ namespace MLG.Business.Services
         {
             var store = await _storeRepository.GetByIdAsync(id);
 
-            if (store == null)
-            {
-                return null;
-            }
+            if (store == null) return null;
 
             return MapToDto(store);
         }
@@ -49,10 +46,7 @@ namespace MLG.Business.Services
         {
             var store = await _storeRepository.GetByIdAsync(id);
 
-            if (store == null)
-            {
-                return null;
-            }
+            if (store == null) return null; 
 
             store.BranchName = request.BranchName.Trim();
             store.Address = request.Address.Trim();
@@ -66,15 +60,9 @@ namespace MLG.Business.Services
         {
             var store = await _storeRepository.GetByIdAsync(id);
 
-            if (store == null)
-            {
-                return StoreDeleteResult.NotFound;
-            }
+            if (store == null) return StoreDeleteResult.NotFound;
 
-            if (await _storeRepository.HasProductsAsync(id))
-            {
-                return StoreDeleteResult.HasProducts;
-            }
+            if (await _storeRepository.HasProductsAsync(id)) return StoreDeleteResult.HasProducts;
 
             await _storeRepository.DeleteAsync(store);
 
@@ -92,3 +80,5 @@ namespace MLG.Business.Services
         }
     }
 }
+
+

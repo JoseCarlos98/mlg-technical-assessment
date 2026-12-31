@@ -21,6 +21,7 @@ namespace MLG.Data
             base.OnModelCreating(modelBuilder);
 
             // Customer
+
             modelBuilder.Entity<Customer>(entity =>
             {
                 entity.ToTable("Customers", "dbo");
@@ -64,6 +65,8 @@ namespace MLG.Data
                     .IsRequired();
             });
 
+
+
             // Product
             modelBuilder.Entity<Product>(entity =>
             {
@@ -92,6 +95,7 @@ namespace MLG.Data
                 entity.HasIndex(p => p.Code).IsUnique();
             });
 
+
             // ProductStore
             modelBuilder.Entity<ProductStore>(entity =>
             {
@@ -117,6 +121,7 @@ namespace MLG.Data
                     .HasForeignKey(ps => ps.StoreId)
                     .OnDelete(DeleteBehavior.NoAction);
             });
+
 
             // CustomerProduct
             modelBuilder.Entity<CustomerProduct>(entity =>
@@ -144,3 +149,5 @@ namespace MLG.Data
         }
     }
 }
+
+

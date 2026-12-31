@@ -7,8 +7,7 @@ namespace MLG.Data.Repositories
     {
         private readonly AppDbContext _context;
 
-        public StoreRepository(AppDbContext context)
-        {
+        public StoreRepository(AppDbContext context) {
             _context = context;
         }
 
@@ -19,7 +18,6 @@ namespace MLG.Data.Repositories
 
             return store;
         }
-
         public async Task DeleteAsync(Store store)
         {
             _context.Stores.Remove(store);
@@ -36,14 +34,12 @@ namespace MLG.Data.Repositories
 
         public Task<Store?> GetByIdAsync(int id)
         {
-            return _context.Stores
-                .FirstOrDefaultAsync(s => s.Id == id);
+            return _context.Stores.FirstOrDefaultAsync(s => s.Id == id);
         }
 
         public Task<bool> HasProductsAsync(int storeId)
         {
-            return _context.ProductStores
-                .AnyAsync(ps => ps.StoreId == storeId);
+            return _context.ProductStores.AnyAsync(ps => ps.StoreId == storeId);
         }
 
         public async Task UpdateAsync(Store store)
@@ -51,5 +47,9 @@ namespace MLG.Data.Repositories
             _context.Stores.Update(store);
             await _context.SaveChangesAsync();
         }
+ 
+    
     }
 }
+
+
