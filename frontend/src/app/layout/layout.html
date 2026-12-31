@@ -1,1 +1,71 @@
-<p>layout works!</p>
+<mat-sidenav-container class="layout-container">
+  <mat-sidenav
+    class="sidebar"
+    [mode]="isMobile() ? 'over' : 'side'"
+    [opened]="!isMobile() || menuOpen()"
+    (openedChange)="onMenuOpenedChange($event)">
+
+    <a class="brand" routerLink="/catalogo" (click)="closeMenu()">
+      <mat-icon>shopping_bag</mat-icon>
+      <span>MLG</span>
+    </a>
+
+    @for (group of navigation; track group.label) {
+      <section class="nav-group">
+        <h2 class="nav-heading">{{ group.label }}</h2>
+
+        <mat-nav-list [attr.aria-label]="group.label">
+          @for (item of group.items; track item.route) {
+            <a
+              mat-list-item
+              [routerLink]="item.route"
+              routerLinkActive="active-link"
+              [routerLinkActiveOptions]="{ exact: true }"
+              ariaCurrentWhenActive="page"
+              (click)="closeMenu()">
+
+              <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+              <span matListItemTitle>{{ item.label }}</span>
+            </a>
+          }
+        </mat-nav-list>
+      </section>
+    }
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <mat-toolbar class="topbar">
+      @if (isMobile()) {
+        <button mat-icon-button type="button" (click)="toggleMenu()" aria-label="Abrir menú">
+          <mat-icon>menu</mat-icon>
+        </button>
+
+        <span class="mobile-brand">MLG</span>
+      }
+
+      <div class="toolbar-spacer"></div>
+
+      @if (isLoggedIn() && currentUser(); as user) {
+        <div class="user-info">
+          <mat-icon>account_circle</mat-icon>
+          <span>{{ user.firstName }} {{ user.lastName }}</span>
+        </div>
+
+        <button mat-button type="button" (click)="logout()" aria-label="Cerrar sesión">
+          <mat-icon>logout</mat-icon>
+          Cerrar sesión
+        </button>
+      } @else {
+        <a mat-flat-button routerLink="/login">
+          <mat-icon>login</mat-icon>
+          Iniciar sesión
+        </a>
+      }
+    </mat-toolbar>
+
+    <main class="main-content">
+      <router-outlet></router-outlet>
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>
+

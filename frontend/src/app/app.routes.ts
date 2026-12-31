@@ -3,25 +3,29 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   {
     path: 'login',
-    loadComponent: () => import('./auth/login/login').then(m => m.Login)
+    loadComponent: () => import('./auth/login/login').then((m) => m.Login),
   },
   {
     path: '',
-    loadComponent: () => import('./layout/layout').then(m => m.Layout),
+    loadComponent: () => import('./layout/layout').then((m) => m.Layout),
     children: [
       {
         path: 'catalogo',
-        loadComponent: () => import('./pages/catalog/catalog').then(m => m.Catalog)
+        loadComponent: () => import('./pages/catalog/catalog').then((m) => m.Catalog),
+      },
+      {
+        path: 'tiendas',
+        loadComponent: () => import('./pages/stores/stores').then((m) => m.Stores),
       },
       {
         path: '',
         redirectTo: 'catalogo',
-        pathMatch: 'full'
+        pathMatch: 'full',
       },
       {
         path: '**',
-        redirectTo: 'catalogo'
-      }
-    ]
-  }
+        redirectTo: 'catalogo',
+      },
+    ],
+  },
 ];

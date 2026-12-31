@@ -1,0 +1,13 @@
+p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+mat-dialog-actions {
+  gap: 8px;
+}
+
+.confirm-button {
+  background-color: var(--color-error);
+  color: #ffffff;
+}

@@ -1,0 +1,24 @@
+<app-module-header
+  title="Tiendas"
+  actionLabel="Nueva tienda"
+  (action)="openCreateModal()">
+</app-module-header>
+
+<div class="filters">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Buscar tiendas</mat-label>
+    <input matInput [formControl]="searchControl" placeholder="Sucursal o dirección">
+    <mat-icon matSuffix>search</mat-icon>
+  </mat-form-field>
+</div>
+
+<app-data-table
+  [data]="data()"
+  [columns]="columns"
+  [actions]="actions"
+  [pagination]="pagination()"
+  [loading]="loading()"
+  (pageChange)="onPageChange($event)"
+  (action)="onTableAction($event)">
+</app-data-table>
+
