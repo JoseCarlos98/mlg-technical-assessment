@@ -1,0 +1,51 @@
+CREATE DATABASE MLG_Assessment;
+GO
+
+USE MLG_Assessment;
+GO
+
+CREATE TABLE Customers (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    FirstName NVARCHAR(100) NOT NULL,
+    LastName NVARCHAR(100) NOT NULL,
+    Address NVARCHAR(250) NOT NULL,
+    Email NVARCHAR(254) NOT NULL UNIQUE,
+    PasswordHash NVARCHAR(512) NOT NULL
+);
+GO
+
+CREATE TABLE Stores (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    BranchName NVARCHAR(100) NOT NULL,
+    Address NVARCHAR(250) NOT NULL
+);
+GO
+
+CREATE TABLE Products (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Code NVARCHAR(50) NOT NULL UNIQUE,
+    Description NVARCHAR(500) NOT NULL,
+    Price DECIMAL(18,2) NOT NULL CHECK (Price >= 0),
+    ImageUrl NVARCHAR(2048) NOT NULL,
+    Stock INT NOT NULL CHECK (Stock >= 0)
+);
+GO
+CREATE TABLE ProductStores (
+    ProductId INT NOT NULL,
+    StoreId INT NOT NULL,
+    AssignedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
+    PRIMARY KEY (ProductId, StoreId),
+    FOREIGN KEY (ProductId) REFERENCES Products(Id),
+    FOREIGN KEY (StoreId) REFERENCES Stores(Id)
+);
+GO
+CREATE TABLE CustomerProducts (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    CustomerId INT NOT NULL,
+    ProductId INT NOT NULL,
+    Quantity INT NOT NULL CHECK (Quantity >= 1),
+    PurchasedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
+    FOREIGN KEY (CustomerId) REFERENCES Customers(Id),
+    FOREIGN KEY (ProductId) REFERENCES Products(Id)
+);
+GO
