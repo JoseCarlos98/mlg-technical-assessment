@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MLG.Data\MLG.Data.csproj" />
+    <ProjectReference Include="..\MLG.Entities\MLG.Entities.csproj" />
+  </ItemGroup>
+
+</Project>

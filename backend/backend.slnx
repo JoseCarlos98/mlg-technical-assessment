@@ -1,3 +1,6 @@
 <Solution>
   <Project Path="MLG.Api/MLG.Api.csproj" />
+  <Project Path="MLG.Business/MLG.Business.csproj" />
+  <Project Path="MLG.Data/MLG.Data.csproj" />
+  <Project Path="MLG.Entities/MLG.Entities.csproj" />
 </Solution>
