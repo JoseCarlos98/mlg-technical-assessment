@@ -1,0 +1,10 @@
+<header class="module-header">
+  <h1>{{ title() }}</h1>
+
+  @if (actionLabel(); as label) {
+    <button mat-flat-button type="button" (click)="action.emit()">
+      <mat-icon>{{ actionIcon() }}</mat-icon>
+      {{ label }}
+    </button>
+  }
+</header>

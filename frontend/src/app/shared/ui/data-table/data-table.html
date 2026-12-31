@@ -1,0 +1,77 @@
+<section class="table-container" [attr.aria-busy]="loading()">
+  <div class="table-content">
+    <div class="table-scroll">
+      <table mat-table [dataSource]="data()" [trackBy]="trackById">
+
+        @for (column of columns(); track column.key) {
+          <ng-container [matColumnDef]="column.key">
+            <th mat-header-cell *matHeaderCellDef [style.text-align]="column.align ?? 'left'">
+              {{ column.label }}
+            </th>
+
+            <td mat-cell *matCellDef="let row" [style.text-align]="column.align ?? 'left'">
+              {{ getCellValue(row, column) }}
+            </td>
+          </ng-container>
+        }
+
+        @if (actions().length) {
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="actions-cell">Acciones</th>
+
+            <td mat-cell *matCellDef="let row" class="actions-cell">
+              <div class="row-actions">
+                @for (item of actions(); track item.type) {
+                  <button
+                    mat-icon-button
+                    type="button"
+                    [matTooltip]="item.label"
+                    [attr.aria-label]="item.label"
+                    [class.delete-action]="item.type === 'delete'"
+                    [disabled]="loading()"
+                    (click)="onAction(item.type, row)">
+                    <mat-icon>{{ item.icon }}</mat-icon>
+                  </button>
+                }
+              </div>
+            </td>
+          </ng-container>
+        }
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns()"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns()"></tr>
+
+        <tr *matNoDataRow>
+          <td class="empty-cell" [attr.colspan]="displayedColumns().length">
+            @if (!loading()) {
+              <div class="empty-state">
+                <mat-icon>inbox</mat-icon>
+                <span>No se encontraron registros.</span>
+              </div>
+            }
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    @if (loading()) {
+      <div class="loading-overlay" role="status">
+        <mat-spinner diameter="36"></mat-spinner>
+        <span>Cargando registros...</span>
+      </div>
+    }
+  </div>
+
+  @if (pagination(); as page) {
+    <mat-paginator
+      [length]="page.total"
+      [pageIndex]="page.page - 1"
+      [pageSize]="page.limit"
+      [pageSizeOptions]="[10, 20, 50, 100]"
+      [disabled]="loading()"
+      [showFirstLastButtons]="true"
+      (page)="onPageChange($event)"
+      aria-label="Paginación de registros">
+    </mat-paginator>
+  }
+</section>
