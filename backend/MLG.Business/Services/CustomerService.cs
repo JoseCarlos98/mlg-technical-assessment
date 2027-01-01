@@ -99,6 +99,7 @@ namespace MLG.Business.Services
             var customer = await _customerRepository.GetByIdAsync(id);
 
             if (customer == null) return CustomerDeleteResult.NotFound;
+            if (customer.IsAdmin) return CustomerDeleteResult.AdminProtected;
 
             if (await _customerRepository.HasPurchasesAsync(id)) return CustomerDeleteResult.HasPurchases;
 
@@ -115,7 +116,8 @@ namespace MLG.Business.Services
                 FirstName = customer.FirstName,
                 LastName = customer.LastName,
                 Address = customer.Address,
-                Email = customer.Email
+                Email = customer.Email,
+                IsAdmin = customer.IsAdmin
             };
         }
     }

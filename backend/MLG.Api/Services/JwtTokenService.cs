@@ -26,7 +26,8 @@ namespace MLG.Api.Services
                 new Claim(
                     JwtRegisteredClaimNames.Iat,
                     now.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture),
-                    ClaimValueTypes.Integer64)
+                    ClaimValueTypes.Integer64),
+                new Claim("role", customer.IsAdmin ? "Admin" : "Customer")
             };
 
             var key = new SymmetricSecurityKey(Convert.FromBase64String(_jwtSettings.Key));

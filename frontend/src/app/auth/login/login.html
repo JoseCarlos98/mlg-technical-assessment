@@ -15,47 +15,44 @@
         <mat-icon matSuffix>mail_outline</mat-icon>
 
         @if (form.controls.email.hasError('required')) {
-          <mat-error>El correo electrónico es obligatorio.</mat-error>
+        <mat-error>El correo electrónico es obligatorio.</mat-error>
         } @else if (form.controls.email.hasError('email')) {
-          <mat-error>Ingresa un correo electrónico válido.</mat-error>
+        <mat-error>Ingresa un correo electrónico válido.</mat-error>
         } @else if (form.controls.email.hasError('maxlength')) {
-          <mat-error>El correo no puede superar los 254 caracteres.</mat-error>
+        <mat-error>El correo no puede superar los 254 caracteres.</mat-error>
         }
       </mat-form-field>
 
       <mat-form-field appearance="outline">
         <mat-label>Contraseña</mat-label>
-        <input
-          matInput
-          [type]="hidePassword() ? 'password' : 'text'"
-          formControlName="password"
+        <input matInput [type]="hidePassword() ? 'password' : 'text'" formControlName="password"
           autocomplete="current-password">
 
-        <button
-          mat-icon-button
-          matSuffix
-          type="button"
-          (click)="togglePasswordVisibility()"
+        <button mat-icon-button matSuffix type="button" (click)="togglePasswordVisibility()"
           [attr.aria-label]="hidePassword() ? 'Mostrar contraseña' : 'Ocultar contraseña'">
           <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
         </button>
 
         @if (form.controls.password.hasError('required')) {
-          <mat-error>La contraseña es obligatoria.</mat-error>
+        <mat-error>La contraseña es obligatoria.</mat-error>
         } @else if (form.controls.password.hasError('maxlength')) {
-          <mat-error>La contraseña no puede superar los 128 caracteres.</mat-error>
+        <mat-error>La contraseña no puede superar los 128 caracteres.</mat-error>
         }
       </mat-form-field>
 
       <button mat-flat-button class="submit-button" type="submit" [disabled]="loading()">
         @if (loading()) {
-          <mat-spinner diameter="20"></mat-spinner>
-          Iniciando sesión...
+        <mat-spinner diameter="20"></mat-spinner>
+        Iniciando sesión...
         } @else {
-          Iniciar sesión
+        Iniciar sesión
         }
       </button>
     </form>
+
+    <button mat-stroked-button class="register-button" type="button" [disabled]="loading()" (click)="openRegister()">
+      Crear cuenta
+    </button>
 
     <a mat-button class="back-link" routerLink="/catalogo">
       <mat-icon>arrow_back</mat-icon>

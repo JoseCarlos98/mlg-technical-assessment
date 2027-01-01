@@ -34,6 +34,7 @@ export class Layout {
   readonly currentUser = this.authService.currentUser;
   readonly isLoggedIn = this.authService.isLoggedIn;
   readonly menuOpen = signal(false);
+  readonly isAdmin = this.authService.isAdmin;
 
   readonly isMobile = toSignal(
     this.breakpointObserver.observe('(max-width: 959px)').pipe(
@@ -42,24 +43,26 @@ export class Layout {
     { initialValue: this.breakpointObserver.isMatched('(max-width: 959px)') }
   );
 
-  readonly navigation = [
-    {
-      label: 'Compras',
-      items: [
-        { label: 'Catálogo', icon: 'storefront', route: '/catalogo' },
-        { label: 'Carrito', icon: 'shopping_cart', route: '/carrito' },
-        { label: 'Mis compras', icon: 'receipt_long', route: '/mis-compras' }
-      ]
-    },
-    {
-      label: 'Gestión',
-      items: [
-        { label: 'Tiendas', icon: 'store', route: '/tiendas' },
-        { label: 'Artículos', icon: 'inventory_2', route: '/articulos' },
-        { label: 'Clientes', icon: 'groups', route: '/clientes' }
-      ]
-    }
-  ];
+ readonly navigation = [
+  {
+    label: 'Compras',
+    adminOnly: false,
+    items: [
+      { label: 'Catálogo', icon: 'storefront', route: '/catalogo' },
+      { label: 'Carrito', icon: 'shopping_cart', route: '/carrito' },
+      { label: 'Mis compras', icon: 'receipt_long', route: '/mis-compras' }
+    ]
+  },
+  {
+    label: 'Gestión',
+    adminOnly: true,
+    items: [
+      { label: 'Tiendas', icon: 'store', route: '/tiendas' },
+      { label: 'Artículos', icon: 'inventory_2', route: '/articulos' },
+      { label: 'Clientes', icon: 'groups', route: '/clientes' }
+    ]
+  }
+];
 
   toggleMenu() { this.menuOpen.update(value => !value); }
 

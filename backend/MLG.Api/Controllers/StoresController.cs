@@ -3,13 +3,13 @@ using MLG.Api.DTOs;
 using MLG.Business.DTOs;
 using MLG.Business.Services;
 using MLG.Entities;
-
+using Microsoft.AspNetCore.Authorization;
 namespace MLG.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class StoresController : ControllerBase
-    {
+    [Authorize(Roles = "Admin")]
+    public class StoresController : ControllerBase {
         private readonly StoreService _storeService;
 
         public StoresController(StoreService storeService) {
@@ -25,6 +25,7 @@ namespace MLG.Api.Controllers
         }
 
         [HttpGet("options")]
+        [AllowAnonymous]
         public async Task<ActionResult<List<StoreDto>>> GetOptions() {
             var stores = await _storeService.GetAllAsync();
 

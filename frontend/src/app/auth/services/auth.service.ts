@@ -17,6 +17,7 @@ export class AuthService {
 
   readonly currentUser = this.user.asReadonly();
   readonly isLoggedIn = computed(() => !!this.token() && !!this.user());
+  readonly isAdmin = computed(() => this.isLoggedIn() && this.user()?.isAdmin === true);
 
   getToken(): string | null {
     return this.token();

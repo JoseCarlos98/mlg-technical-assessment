@@ -25,10 +25,11 @@ import { ColumnsConfig, DataTableAction, DataTableActionEvent } from './interfac
 export class DataTable<T extends { id: number }> {
   readonly data = input.required<T[]>();
   readonly columns = input.required<ColumnsConfig<T>[]>();
-  readonly actions = input<DataTableAction[]>([]);
+  readonly actions = input<DataTableAction<T>[]>([]);
   readonly loading = input(false);
   readonly pagination = input<Pagination | null>(null);
 
+  
   readonly action = output<DataTableActionEvent<T>>();
   readonly pageChange = output<PaginationQuery>();
 

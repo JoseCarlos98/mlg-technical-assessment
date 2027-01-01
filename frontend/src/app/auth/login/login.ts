@@ -9,7 +9,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { EMPTY, catchError, finalize } from 'rxjs';
 import { AuthService } from '../services/auth.service';
-
+import { MatDialog } from '@angular/material/dialog';
+import {
+  CustomerModal,
+  CustomerModalData,
+} from '../../pages/customers/modals/customer-modal/customer-modal';
 @Component({
   selector: 'app-login',
   imports: [
@@ -19,11 +23,11 @@ import { AuthService } from '../services/auth.service';
     MatFormFieldModule,
     MatInputModule,
     MatIconModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
   ],
   templateUrl: './login.html',
   styleUrl: './login.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Login {
   private readonly fb = inject(NonNullableFormBuilder);
@@ -31,16 +35,18 @@ export class Login {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
-
+  private readonly dialog = inject(MatDialog);
   readonly loading = signal(false);
   readonly hidePassword = signal(true);
 
   readonly form = this.fb.group({
     email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
-    password: ['', [Validators.required, Validators.maxLength(128)]]
+    password: ['', [Validators.required, Validators.maxLength(128)]],
   });
 
-  togglePasswordVisibility() { this.hidePassword.update(value => !value); }
+  togglePasswordVisibility() {
+    this.hidePassword.update((value) => !value);
+  }
 
   onSubmit() {
     if (this.loading()) return;
@@ -52,18 +58,36 @@ export class Login {
 
     this.loading.set(true);
 
-    this.authService.login(this.form.getRawValue()).pipe(
-      takeUntilDestroyed(this.destroyRef),
-      catchError(() => EMPTY),
-      finalize(() => this.loading.set(false))
-    ).subscribe(() => {
-      const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+    this.authService
+      .login(this.form.getRawValue())
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        catchError(() => EMPTY),
+        finalize(() => this.loading.set(false)),
+      )
+      .subscribe(() => this.navigateAfterLogin());
+  }
 
-      const destination = returnUrl?.startsWith('/') && !returnUrl.startsWith('//')
-        ? returnUrl
-        : '/catalogo';
+  openRegister() {
+    this.dialog
+      .open<CustomerModal, CustomerModalData, boolean>(CustomerModal, {
+        width: '600px',
+        maxWidth: 'calc(100vw - 32px)',
+        data: { customer: null, autoLogin: true },
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((signedIn) => {
+        if (signedIn) this.navigateAfterLogin();
+      });
+  }
 
-       this.router.navigateByUrl(destination);
-    });
+  private navigateAfterLogin() {
+    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+
+    const destination =
+      returnUrl?.startsWith('/') && !returnUrl.startsWith('//') ? returnUrl : '/catalogo';
+
+    this.router.navigateByUrl(destination);
   }
 }

@@ -5,10 +5,11 @@ export interface ColumnsConfig<T> {
   format?: (row: T) => string | number;
 }
 
-export interface DataTableAction {
+export interface DataTableAction<T = unknown> {
   type: string;
   icon: string;
   label: string;
+  visible?: (row: T) => boolean;
 }
 
 export interface DataTableActionEvent<T> {

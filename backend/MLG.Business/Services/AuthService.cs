@@ -41,7 +41,8 @@ namespace MLG.Business.Services
                 FirstName = customer.FirstName,
                 LastName = customer.LastName,
                 Address = customer.Address,
-                Email = customer.Email
+                Email = customer.Email,
+                IsAdmin = customer.IsAdmin
             };
         }
     }

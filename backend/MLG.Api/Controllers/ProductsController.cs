@@ -3,13 +3,15 @@ using MLG.Business.DTOs;
 using MLG.Business.Services;
 using MLG.Api.DTOs;
 using MLG.Api.Services;
-
+using Microsoft.AspNetCore.Authorization;
 namespace MLG.Api.Controllers
 
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class ProductsController : ControllerBase {
+    [Authorize(Roles = "Admin")]
+    public class ProductsController : ControllerBase
+    {
         private readonly ProductService _productService;
         private readonly ProductImageService _productImageService;
 
@@ -20,6 +22,7 @@ namespace MLG.Api.Controllers
         }
 
         [HttpGet]
+        [AllowAnonymous]
         public async Task<ActionResult<PaginatedResponseDto<ProductDto>>> GetAll( [FromQuery] ProductQueryDto query)
         {
 
@@ -30,6 +33,7 @@ namespace MLG.Api.Controllers
 
 
         [HttpGet("{id:int}")]
+        [AllowAnonymous]
         public async Task<ActionResult<ProductDto>> GetById(int id) {
             var product = await _productService.GetByIdAsync(id);
 

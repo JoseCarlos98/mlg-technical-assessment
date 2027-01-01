@@ -2,13 +2,13 @@
 using MLG.Api.DTOs;
 using MLG.Business.DTOs;
 using MLG.Business.Services;
-
+using Microsoft.AspNetCore.Authorization;
 namespace MLG.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class CustomersController : ControllerBase
-    {
+    [Authorize(Roles = "Admin")]
+    public class CustomersController : ControllerBase {
         private readonly CustomerService _customerService;
         public CustomersController(CustomerService customerService){
             _customerService = customerService;
@@ -36,9 +36,8 @@ namespace MLG.Api.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<ApiResponse<CustomerDto>>> Create( [FromBody] CustomerCreateDto request)
-        {
-
+        [AllowAnonymous]
+        public async Task<ActionResult<ApiResponse<CustomerDto>>> Create( [FromBody] CustomerCreateDto request) {
             var (result, customer) = await _customerService.CreateAsync(request);
 
             return result switch
@@ -103,6 +102,12 @@ namespace MLG.Api.Controllers
 
             return result switch
             {
+
+                CustomerDeleteResult.AdminProtected => Problem(
+                statusCode: 409,
+                title: "No se puede eliminar el cliente.",
+                detail: "No se pueden eliminar cuentas administrativas."),
+
                 CustomerDeleteResult.Deleted => Ok(new ApiResponse<object>
                 {
                     Success = true,

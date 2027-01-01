@@ -4,6 +4,7 @@
     {
         Deleted,
         NotFound,
-        HasPurchases
+        HasPurchases,
+            AdminProtected
     }
 }

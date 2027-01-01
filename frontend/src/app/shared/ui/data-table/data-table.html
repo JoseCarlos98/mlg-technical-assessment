@@ -21,18 +21,20 @@
 
             <td mat-cell *matCellDef="let row" class="actions-cell">
               <div class="row-actions">
-                @for (item of actions(); track item.type) {
-                  <button
-                    mat-icon-button
-                    type="button"
-                    [matTooltip]="item.label"
-                    [attr.aria-label]="item.label"
-                    [class.delete-action]="item.type === 'delete'"
-                    [disabled]="loading()"
-                    (click)="onAction(item.type, row)">
-                    <mat-icon>{{ item.icon }}</mat-icon>
-                  </button>
-                }
+             @for (item of actions(); track item.type) {
+  @if (!item.visible || item.visible(row)) {
+    <button
+      mat-icon-button
+      type="button"
+      [matTooltip]="item.label"
+      [attr.aria-label]="item.label"
+      [class.delete-action]="item.type === 'delete'"
+      [disabled]="loading()"
+      (click)="onAction(item.type, row)">
+      <mat-icon>{{ item.icon }}</mat-icon>
+    </button>
+  }
+}
               </div>
             </td>
           </ng-container>

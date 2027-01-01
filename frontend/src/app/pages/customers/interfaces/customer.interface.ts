@@ -7,6 +7,7 @@ export interface CustomerRequest {
 
 export interface Customer extends CustomerRequest {
   id: number;
+   isAdmin: boolean;
 }
 
 export interface CustomerCreateRequest extends CustomerRequest {
