@@ -32,7 +32,7 @@
       Cancelar
     </button>
 
-    <button mat-flat-button type="submit" [disabled]="loading()">
+    <button mat-flat-button type="submit" [disabled]="loading() || (isEditing && form.pristine)">
       @if (loading()) {
         <mat-spinner diameter="18"></mat-spinner>
         Guardando...

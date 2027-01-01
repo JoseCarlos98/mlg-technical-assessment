@@ -1,14 +1,16 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse, PaginatedResponse, PaginationQuery } from '../../../shared/interfaces/general-interfaces';
 import { Customer, CustomerCreateRequest, CustomerRequest } from '../interfaces/customer.interface';
+import { AuthService } from '../../../auth/services/auth.service';
 
 @Injectable({ providedIn: 'root' })
 export class CustomersService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/customers`;
+private readonly authService = inject(AuthService);
 
   getPaginated(query: PaginationQuery): Observable<PaginatedResponse<Customer>> {
     let params = new HttpParams()
@@ -26,9 +28,13 @@ export class CustomersService {
     return this.http.post<ApiResponse<Customer>>(this.apiUrl, request);
   }
 
-  update(id: number, request: CustomerRequest): Observable<ApiResponse<Customer>> {
-    return this.http.put<ApiResponse<Customer>>(`${this.apiUrl}/${id}`, request);
-  }
+update(id: number, request: CustomerRequest): Observable<ApiResponse<Customer>> {
+  return this.http.put<ApiResponse<Customer>>(`${this.apiUrl}/${id}`, request).pipe(
+    tap(response => {
+      if (response.success && response.data) this.authService.updateCurrentUser(response.data);
+    })
+  );
+}
 
   delete(id: number): Observable<ApiResponse<null>> {
     return this.http.delete<ApiResponse<null>>(`${this.apiUrl}/${id}`);

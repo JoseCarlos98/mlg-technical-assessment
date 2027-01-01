@@ -77,7 +77,7 @@ readonly deleting = signal(false);
 
     this.searchControl.valueChanges.pipe(
       map(value => value.trim()),
-      debounceTime(300),
+      debounceTime(500),
       distinctUntilChanged(),
       takeUntilDestroyed()
     ).subscribe(search => {

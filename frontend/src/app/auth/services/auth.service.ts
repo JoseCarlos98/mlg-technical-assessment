@@ -53,6 +53,10 @@ export class AuthService {
     );
   }
 
+  updateCurrentUser(customer: Customer) {
+    if (this.user()?.id === customer.id) this.user.set(customer);
+  }
+
   logout() {
     localStorage.removeItem(this.TOKEN_KEY);
     this.token.set(null);

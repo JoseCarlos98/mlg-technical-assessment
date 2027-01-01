@@ -12,7 +12,6 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
-    provideHttpClient(withInterceptors([authInterceptor])),
     provideAppInitializer(() => inject(AuthService).restoreSession()),
     provideHttpClient(withInterceptors([authInterceptor, responseInterceptor])),
 { provide: MatPaginatorIntl, useClass: PaginatorIntlEs }
