@@ -20,7 +20,7 @@ export interface ProductRequest {
   code: string;
   description: string;
   price: number;
-  imageUrl: string;
+  image: File | null;
   stock: number;
   storeIds: number[];
 }

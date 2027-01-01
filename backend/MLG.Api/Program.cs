@@ -9,7 +9,7 @@ using MLG.Business.Services;
 using MLG.Data;
 using MLG.Data.Repositories;
 using MLG.Entities;
-
+using Microsoft.Extensions.FileProviders;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -77,7 +77,7 @@ builder.Services.AddScoped<JwtTokenService>();
 
 builder.Services.AddScoped<IPurchaseRepository, PurchaseRepository>();
 builder.Services.AddScoped<PurchaseService>();
-
+builder.Services.AddSingleton<ProductImageService>();
 // Add services to the container.
 builder.Services.AddControllers().ConfigureApiBehaviorOptions(options => {
         var defaultFactory = options.InvalidModelStateResponseFactory;
@@ -118,14 +118,22 @@ if (app.Environment.IsDevelopment()) { app.MapOpenApi(); }
 
 app.UseHttpsRedirection();
 app.UseCors("Frontend");
-app.UseAuthentication();
 
+var productImages = app.Services.GetRequiredService<ProductImageService>();
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(productImages.DirectoryPath),
+    RequestPath = "/uploads/products",
+    OnPrepareResponse = context =>
+        context.Context.Response.Headers["X-Content-Type-Options"] = "nosniff"
+});
+
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-
 app.Run();
-
 
 
 

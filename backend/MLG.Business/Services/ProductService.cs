@@ -53,9 +53,9 @@ namespace MLG.Business.Services
             return MapToDto(product);
         }
 
-        public async Task<(ProductSaveResult Result, ProductDto? Product)> CreateAsync(
-            ProductRequestDto request)
-        {
+        public async Task<(ProductSaveResult Result, ProductDto? Product)> CreateAsync(ProductRequestDto request) {
+            if (string.IsNullOrWhiteSpace(request.ImageUrl)) return (ProductSaveResult.InvalidImage, null);
+
             var code = request.Code.Trim();
 
             if (await _productRepository.ExistsByCodeAsync(code)){return (ProductSaveResult.DuplicateCode, null);}
@@ -86,18 +86,20 @@ namespace MLG.Business.Services
             return (ProductSaveResult.Success, MapToDto(createdProduct));
         }
 
-        public async Task<(ProductSaveResult Result, ProductDto? Product)> UpdateAsync(int id, ProductRequestDto request) {
+        public async Task<(ProductSaveResult Result, ProductDto? Product, string? PreviousImageUrl)> UpdateAsync(int id, ProductRequestDto request)
+        {
             var product = await _productRepository.GetByIdAsync(id);
 
-            if (product == null) { return (ProductSaveResult.NotFound, null); }
+            if (product == null) return (ProductSaveResult.NotFound, null, null);
 
             var code = request.Code.Trim();
 
-            if (await _productRepository.ExistsByCodeAsync(code, id)){ return (ProductSaveResult.DuplicateCode, null); }
+            if (await _productRepository.ExistsByCodeAsync(code, id))
+                return (ProductSaveResult.DuplicateCode, null, null);
 
             var stores = await GetValidStoresAsync(request.StoreIds);
 
-            if (stores == null) { return (ProductSaveResult.InvalidStore, null); }
+            if (stores == null) return (ProductSaveResult.InvalidStore, null, null);
 
             product.Code = code;
             product.Description = request.Description.Trim();
@@ -105,27 +107,38 @@ namespace MLG.Business.Services
                 request.Price!.Value,
                 2,
                 MidpointRounding.AwayFromZero);
-            product.ImageUrl = request.ImageUrl.Trim();
+
             product.Stock = request.Stock!.Value;
+
+            string? previousImageUrl = null;
+            var newImageUrl = request.ImageUrl?.Trim();
+
+            if (!string.IsNullOrEmpty(newImageUrl) && newImageUrl != product.ImageUrl)
+            {
+                previousImageUrl = product.ImageUrl;
+                product.ImageUrl = newImageUrl;
+            }
 
             await _productRepository.UpdateAsync(
                 product,
                 stores.Select(store => store.Id).ToList());
 
-            return (ProductSaveResult.Success, MapToDto(product));
+            return (ProductSaveResult.Success, MapToDto(product), previousImageUrl);
         }
 
-        public async Task<ProductDeleteResult> DeleteAsync(int id)
-        {
+        public async Task<(ProductDeleteResult Result, string? ImageUrl)> DeleteAsync(int id) {
             var product = await _productRepository.GetByIdAsync(id);
 
-            if (product == null){return ProductDeleteResult.NotFound;}
+            if (product == null) return (ProductDeleteResult.NotFound, null);
 
-            if (await _productRepository.HasPurchasesAsync(id)){ return ProductDeleteResult.HasPurchases; }
+            if (await _productRepository.HasPurchasesAsync(id))
+                return (ProductDeleteResult.HasPurchases, null);
+
+            var imageUrl = product.ImageUrl;
 
             await _productRepository.DeleteAsync(product);
 
-            return ProductDeleteResult.Deleted;
+            return (ProductDeleteResult.Deleted, imageUrl);
         }
 
         private async Task<List<Store>?> GetValidStoresAsync(

@@ -17,9 +17,8 @@ namespace MLG.Business.DTOs
             ErrorMessage = "El precio debe estar entre {1} y {2}.")]
         public decimal? Price { get; set; }
 
-        [Required(ErrorMessage = "La imagen es obligatoria.")]
         [MaxLength(2048, ErrorMessage = "La URL de la imagen no puede superar los {1} caracteres.")]
-        public string ImageUrl { get; set; } = string.Empty;
+        public string? ImageUrl { get; set; }
 
         [Required(ErrorMessage = "El stock es obligatorio.")]
         [Range(0, int.MaxValue, ErrorMessage = "El stock debe estar entre {1} y {2}.")]

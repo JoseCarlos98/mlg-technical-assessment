@@ -72,7 +72,7 @@ export class Products {
     search: new FormControl('', { nonNullable: true }),
     storeId: new FormControl<number | null>(null),
     inStock: new FormControl<boolean | null>(null),
-  })
+  });
 
   readonly columns: ColumnsConfig<Product>[] = [
     { key: 'code', label: 'Código' },
@@ -89,12 +89,12 @@ export class Products {
       label: 'Tiendas',
       format: (row) => row.stores.map((store) => store.branchName).join(', ') || '—',
     },
-  ]
+  ];
 
   readonly actions: DataTableAction[] = [
     { type: 'edit', icon: 'edit', label: 'Editar' },
     { type: 'delete', icon: 'delete', label: 'Eliminar' },
-  ]
+  ];
 
   constructor() {
     this.storesService
@@ -113,7 +113,7 @@ export class Products {
           return this.productsService.getPaginated(query).pipe(
             catchError(() => {
               this.data.set([]);
-              this.pagination.set(null)
+              this.pagination.set(null);
 
               return EMPTY;
             }),
@@ -129,7 +129,7 @@ export class Products {
 
     this.filters.valueChanges
       .pipe(
-        debounceTime(300),
+        debounceTime(500),
         map(() => this.filters.getRawValue()),
         map((filters) => ({ ...filters, search: filters.search.trim() })),
         distinctUntilChanged(
@@ -163,10 +163,10 @@ export class Products {
   onTableAction(event: DataTableActionEvent<Product>) {
     switch (event.type) {
       case 'edit':
-        this.openProductModal(event.row)
+        this.openProductModal(event.row);
         break;
       case 'delete':
-        this.confirmDelete(event.row)
+        this.confirmDelete(event.row);
         break;
     }
   }
@@ -174,7 +174,7 @@ export class Products {
   private openProductModal(product: Product | null) {
     this.dialog
       .open<ProductModal, Product | null, boolean>(ProductModal, {
-        width: '640px',
+        width: '960px',
         maxWidth: 'calc(100vw - 32px)',
         data: product,
       })
@@ -182,7 +182,7 @@ export class Products {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((saved) => {
         if (saved) this.query.update((query) => ({ ...query }));
-      })
+      });
   }
 
   private confirmDelete(product: Product) {
@@ -212,7 +212,7 @@ export class Products {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((response) => {
-        if (!response.success) return
+        if (!response.success) return;
 
         this.query.update((query) => ({
           ...query,
@@ -220,7 +220,7 @@ export class Products {
             this.data().length === 1 && this.data()[0]?.id === product.id
               ? Math.max(1, query.page - 1)
               : query.page,
-        }))
-      })
+        }));
+      });
   }
 }

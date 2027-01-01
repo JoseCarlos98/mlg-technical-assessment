@@ -11,9 +11,7 @@ export class ProductsService {
   private readonly apiUrl = `${environment.apiUrl}/products`;
 
   getPaginated(query: ProductQuery): Observable<PaginatedResponse<Product>> {
-    let params = new HttpParams()
-      .set('page', query.page)
-      .set('limit', query.limit);
+    let params = new HttpParams().set('page', query.page).set('limit', query.limit);
 
     const search = query.search?.trim();
 
@@ -25,14 +23,35 @@ export class ProductsService {
   }
 
   create(request: ProductRequest): Observable<ApiResponse<Product>> {
-    return this.http.post<ApiResponse<Product>>(this.apiUrl, request);
+    return this.http.post<ApiResponse<Product>>(this.apiUrl, this.toFormData(request));
   }
 
   update(id: number, request: ProductRequest): Observable<ApiResponse<Product>> {
-    return this.http.put<ApiResponse<Product>>(`${this.apiUrl}/${id}`, request);
+    return this.http.put<ApiResponse<Product>>(`${this.apiUrl}/${id}`, this.toFormData(request));
   }
 
   delete(id: number): Observable<ApiResponse<null>> {
     return this.http.delete<ApiResponse<null>>(`${this.apiUrl}/${id}`);
   }
+
+  private toFormData(request: ProductRequest): FormData {
+    const formData = new FormData();
+
+    formData.append('code', request.code);
+    formData.append('description', request.description);
+    formData.append('price', String(request.price));
+    formData.append('stock', String(request.stock));
+
+    request.storeIds.forEach((id) => formData.append('storeIds', String(id)));
+
+    if (request.image) formData.append('image', request.image);
+
+    return formData;
+  }
+
+  getImageUrl(imageUrl: string): string {
+  return imageUrl.startsWith('/uploads/products/')
+    ? new URL(imageUrl, environment.apiUrl).href
+    : imageUrl;
+}
 }

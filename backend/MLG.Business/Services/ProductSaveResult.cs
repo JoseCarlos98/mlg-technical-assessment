@@ -7,7 +7,8 @@ namespace MLG.Business.Services
         Success,
         NotFound,
         DuplicateCode,
-        InvalidStore
+        InvalidStore,
+            InvalidImage
     }
 
 

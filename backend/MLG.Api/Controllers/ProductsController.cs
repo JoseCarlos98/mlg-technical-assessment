@@ -2,15 +2,21 @@
 using MLG.Business.DTOs;
 using MLG.Business.Services;
 using MLG.Api.DTOs;
+using MLG.Api.Services;
+
 namespace MLG.Api.Controllers
+
 {
     [ApiController]
     [Route("api/[controller]")]
     public class ProductsController : ControllerBase {
         private readonly ProductService _productService;
+        private readonly ProductImageService _productImageService;
 
-        public ProductsController(ProductService productService) {
+        public ProductsController(ProductService productService, ProductImageService productImageService)
+        {
             _productService = productService;
+            _productImageService = productImageService;
         }
 
         [HttpGet]
@@ -37,8 +43,24 @@ namespace MLG.Api.Controllers
 
 
         [HttpPost]
-        public async Task<ActionResult<ApiResponse<ProductDto>>> Create([FromBody] ProductRequestDto request) {
+        [Consumes("multipart/form-data")]
+        [RequestSizeLimit(6 * 1024 * 1024)]
+        public async Task<ActionResult<ApiResponse<ProductDto>>> Create([FromForm] ProductFormRequestDto request)
+        {
+            if (request.Image == null) return Problem(
+                statusCode: 400,
+                title: "Imagen obligatoria.",
+                detail: "Debes seleccionar una imagen para el artículo.");
+
+            request.ImageUrl = await _productImageService.SaveAsync(request.Image);
+
+            if (request.ImageUrl == null) return Problem(
+                statusCode: 400,
+                title: "Imagen inválida.",
+                detail: "Selecciona una imagen JPG, PNG o WebP de máximo 5 MB.");
+
             var (result, product) = await _productService.CreateAsync(request);
+            if (result != ProductSaveResult.Success) _productImageService.Delete(request.ImageUrl);
 
             return result switch
             {
@@ -61,18 +83,39 @@ namespace MLG.Api.Controllers
                     title: "Tiendas inválidas.",
                     detail: "Una o más tiendas seleccionadas no existen."),
 
+                ProductSaveResult.InvalidImage => Problem(
+                    statusCode: 400,
+                    title: "Imagen inválida.",
+                    detail: "El artículo debe tener una imagen válida."),
+
                 _ => Problem(
                     statusCode: 500,
                     title: "Error interno del servidor.",
                     detail: "Ocurrió un error inesperado.")
             };
-
         }
 
-
         [HttpPut("{id:int}")]
-        public async Task<ActionResult<ApiResponse<ProductDto>>> Update(int id, [FromBody] ProductRequestDto request) {
-            var (result, product) = await _productService.UpdateAsync(id, request);
+        [Consumes("multipart/form-data")]
+        [RequestSizeLimit(6 * 1024 * 1024)]
+        public async Task<ActionResult<ApiResponse<ProductDto>>> Update(int id, [FromForm] ProductFormRequestDto request)
+        {
+            request.ImageUrl = null;
+
+            if (request.Image != null)
+            {
+                request.ImageUrl = await _productImageService.SaveAsync(request.Image);
+
+                if (request.ImageUrl == null) return Problem(
+                    statusCode: 400,
+                    title: "Imagen inválida.",
+                    detail: "Selecciona una imagen JPG, PNG o WebP de máximo 5 MB.");
+            }
+
+            var (result, product, previousImageUrl) = await _productService.UpdateAsync(id, request);
+
+            if (result == ProductSaveResult.Success) _productImageService.Delete(previousImageUrl);
+            else _productImageService.Delete(request.ImageUrl);
 
             return result switch {
                 ProductSaveResult.Success => Ok(new ApiResponse<ProductDto>
@@ -105,10 +148,12 @@ namespace MLG.Api.Controllers
         }
 
 
-
         [HttpDelete("{id:int}")]
         public async Task<ActionResult<ApiResponse<object>>> Delete(int id) {
-            var result = await _productService.DeleteAsync(id);
+            var (result, imageUrl) = await _productService.DeleteAsync(id);
+
+            if (result == ProductDeleteResult.Deleted)
+                _productImageService.Delete(imageUrl);
 
             return result switch
             {

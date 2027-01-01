@@ -10,7 +10,15 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { EMPTY, catchError, debounceTime, distinctUntilChanged, finalize, map, switchMap } from 'rxjs';
+import {
+  EMPTY,
+  catchError,
+  debounceTime,
+  distinctUntilChanged,
+  finalize,
+  map,
+  switchMap,
+} from 'rxjs';
 import { Product, ProductQuery } from '../products/interfaces/product.interface';
 import { ProductsService } from '../products/services/products.service';
 import { Store } from '../stores/interfaces/store.interface';
@@ -33,11 +41,11 @@ import { ModuleHeader } from '../../shared/ui/module-header/module-header';
     MatSelectModule,
     MatPaginatorModule,
     MatProgressSpinnerModule,
-    ModuleHeader
+    ModuleHeader,
   ],
   templateUrl: './catalog.html',
   styleUrl: './catalog.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Catalog {
   private readonly productsService = inject(ProductsService);
@@ -47,7 +55,7 @@ export class Catalog {
 
   private readonly query = signal<ProductQuery>({
     page: 1,
-    limit: 12
+    limit: 12,
   });
 
   readonly data = signal<Product[]>([]);
@@ -59,64 +67,76 @@ export class Catalog {
   readonly filters = new FormGroup({
     search: new FormControl('', { nonNullable: true }),
     storeId: new FormControl<number | null>(null),
-    inStock: new FormControl<boolean | null>(null)
-  })
+    inStock: new FormControl<boolean | null>(null),
+  });
 
   constructor() {
-    this.storesService.getOptions().pipe(
-      catchError(() => EMPTY),
-      takeUntilDestroyed()
-    ).subscribe(stores => this.stores.set(stores));
+    this.storesService
+      .getOptions()
+      .pipe(
+        catchError(() => EMPTY),
+        takeUntilDestroyed(),
+      )
+      .subscribe((stores) => this.stores.set(stores));
 
-    toObservable(this.query).pipe(
-      switchMap(query => {
-        this.loading.set(true);
+    toObservable(this.query)
+      .pipe(
+        switchMap((query) => {
+          this.loading.set(true);
 
-        return this.productsService.getPaginated(query).pipe(
-          catchError(() => {
-            this.data.set([]);
-            this.pagination.set(null);
+          return this.productsService.getPaginated(query).pipe(
+            catchError(() => {
+              this.data.set([]);
+              this.pagination.set(null);
 
-            return EMPTY;
-          }),
-          finalize(() => this.loading.set(false))
+              return EMPTY;
+            }),
+            finalize(() => this.loading.set(false)),
+          );
+        }),
+        takeUntilDestroyed(),
+      )
+      .subscribe((response) => {
+        this.data.set(
+          response.data.map((product) => ({
+            ...product,
+            imageUrl: this.productsService.getImageUrl(product.imageUrl),
+          })),
         );
-      }),
-      takeUntilDestroyed()
-    ).subscribe(response => {
-      this.data.set(response.data);
-      this.pagination.set(response.pagination);
-    })
+        this.pagination.set(response.pagination);
+      })
 
-    this.filters.valueChanges.pipe(
-      debounceTime(300),
-      map(() => this.filters.getRawValue()),
-      map(filters => ({ ...filters, search: filters.search.trim() })),
-      distinctUntilChanged((a, b) =>
-        a.search === b.search && a.storeId === b.storeId && a.inStock === b.inStock
-      ),
-      takeUntilDestroyed()
-    ).subscribe(filters => {
-      this.query.update(query => ({
-        ...query,
-        page: 1,
-        search: filters.search,
-        storeId: filters.storeId ?? undefined,
-        inStock: filters.inStock ?? undefined
-      }))
-    })
+    this.filters.valueChanges
+      .pipe(
+        debounceTime(500),
+        map(() => this.filters.getRawValue()),
+        map((filters) => ({ ...filters, search: filters.search.trim() })),
+        distinctUntilChanged(
+          (a, b) => a.search === b.search && a.storeId === b.storeId && a.inStock === b.inStock,
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe((filters) => {
+        this.query.update((query) => ({
+          ...query,
+          page: 1,
+          search: filters.search,
+          storeId: filters.storeId ?? undefined,
+          inStock: filters.inStock ?? undefined,
+        }));
+      });
   }
 
   onPageChange(event: PageEvent) {
-    this.query.update(query => ({
+    this.query.update((query) => ({
       ...query,
       page: query.limit !== event.pageSize ? 1 : event.pageIndex + 1,
-      limit: event.pageSize
-    }))
+      limit: event.pageSize,
+    }));
   }
 
   onImageError(id: number) {
-    this.failedImages.update(images => [...images, id])
+    this.failedImages.update((images) => [...images, id]);
   }
 
   addToCart(product: Product) {

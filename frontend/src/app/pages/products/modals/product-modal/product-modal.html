@@ -1,95 +1,117 @@
 <h2 mat-dialog-title>{{ isEditing ? 'Editar artículo' : 'Nuevo artículo' }}</h2>
 
 <form [formGroup]="form" (ngSubmit)="onSubmit()" [attr.aria-busy]="loading()">
-    <mat-dialog-content class="form-content">
+  <mat-dialog-content class="form-content">
 
+    <div class="form-details">
+      <mat-form-field appearance="outline">
+        <mat-label>Código</mat-label>
+        <input matInput formControlName="code" maxlength="50">
+
+        @if (form.controls.code.hasError('required')) {
+        <mat-error>El código es obligatorio.</mat-error>
+        } @else if (form.controls.code.hasError('maxlength')) {
+        <mat-error>El código no puede superar los 50 caracteres.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Descripción</mat-label>
+        <textarea matInput formControlName="description" rows="2" maxlength="500"></textarea>
+
+        @if (form.controls.description.hasError('required')) {
+        <mat-error>La descripción es obligatoria.</mat-error>
+        } @else if (form.controls.description.hasError('maxlength')) {
+        <mat-error>La descripción no puede superar los 500 caracteres.</mat-error>
+        }
+      </mat-form-field>
+
+      <div class="form-row">
         <mat-form-field appearance="outline">
-            <mat-label>Código</mat-label>
-            <input matInput formControlName="code" maxlength="50">
+          <mat-label>Precio</mat-label>
+          <span matTextPrefix>$&nbsp;</span>
+          <input matInput type="number" formControlName="price" min="0" step="0.01">
 
-            @if (form.controls.code.hasError('required')) {
-            <mat-error>El código es obligatorio.</mat-error>
-            } @else if (form.controls.code.hasError('maxlength')) {
-            <mat-error>El código no puede superar los 50 caracteres.</mat-error>
-            }
+          @if (form.controls.price.hasError('required')) {
+          <mat-error>El precio es obligatorio.</mat-error>
+          } @else if (form.controls.price.invalid) {
+          <mat-error>Ingresa un precio válido.</mat-error>
+          }
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-            <mat-label>Descripción</mat-label>
-            <textarea matInput formControlName="description" rows="2" maxlength="500"></textarea>
+          <mat-label>Existencias</mat-label>
+          <input matInput type="number" formControlName="stock" min="0" step="1">
 
-            @if (form.controls.description.hasError('required')) {
-            <mat-error>La descripción es obligatoria.</mat-error>
-            } @else if (form.controls.description.hasError('maxlength')) {
-            <mat-error>La descripción no puede superar los 500 caracteres.</mat-error>
-            }
+          @if (form.controls.stock.hasError('required')) {
+          <mat-error>El stock es obligatorio.</mat-error>
+          } @else if (form.controls.stock.invalid) {
+          <mat-error>Ingresa una cantidad entera válida.</mat-error>
+          }
         </mat-form-field>
+      </div>
 
-        <div class="form-row">
-            <mat-form-field appearance="outline">
-                <mat-label>Precio</mat-label>
-                <span matTextPrefix>$&nbsp;</span>
-                <input matInput type="number" formControlName="price" min="0" step="0.01">
+      <mat-form-field appearance="outline">
+        <mat-label>Tiendas asociadas</mat-label>
+        <mat-select formControlName="storeIds" multiple>
+          @for (store of stores() ?? []; track store.id) {
+          <mat-option [value]="store.id">{{ store.branchName }}</mat-option>
+          }
+        </mat-select>
 
-                @if (form.controls.price.hasError('required')) {
-                <mat-error>El precio es obligatorio.</mat-error>
-                } @else if (form.controls.price.invalid) {
-                <mat-error>Ingresa un precio válido.</mat-error>
-                }
-            </mat-form-field>
+        @if (loadingStores()) {
+        <mat-hint>Cargando tiendas...</mat-hint>
+        } @else if (!stores()) {
+        <mat-hint>No se pudieron cargar las tiendas.</mat-hint>
+        }
+      </mat-form-field>
+    </div>
 
-            <mat-form-field appearance="outline">
-                <mat-label>Existencias</mat-label>
-                <input matInput type="number" formControlName="stock" min="0" step="1">
+    <div class="image-field">
+      <label>Imagen del artículo</label>
 
-                @if (form.controls.stock.hasError('required')) {
-                <mat-error>El stock es obligatorio.</mat-error>
-                } @else if (form.controls.stock.invalid) {
-                <mat-error>Ingresa una cantidad entera válida.</mat-error>
-                }
-            </mat-form-field>
-        </div>
+      <div class="image-preview">
+        @if (imagePreview(); as preview) {
+        <img [src]="preview" alt="Vista previa del artículo" (error)="imagePreview.set(null)">
+        } @else {
+        <span>Sin imagen seleccionada</span>
+        }
+      </div>
 
-        <mat-form-field appearance="outline">
-            <mat-label>URL de la imagen</mat-label>
-            <input matInput type="url" formControlName="imageUrl" maxlength="2048">
+      <input #imageInput type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="onImageSelected($event)">
 
-            @if (form.controls.imageUrl.hasError('required')) {
-            <mat-error>La imagen es obligatoria.</mat-error>
-            } @else if (form.controls.imageUrl.hasError('maxlength')) {
-            <mat-error>La URL no puede superar los 2048 caracteres.</mat-error>
-            }
-        </mat-form-field>
+      <button mat-stroked-button type="button" [disabled]="loading()" (click)="imageInput.click()">
+        {{ imagePreview() ? 'Cambiar imagen' : 'Seleccionar imagen' }}
+      </button>
 
-        <mat-form-field appearance="outline">
-            <mat-label>Tiendas asociadas</mat-label>
-            <mat-select formControlName="storeIds" multiple>
-                @for (store of stores() ?? []; track store.id) {
-                <mat-option [value]="store.id">{{ store.branchName }}</mat-option>
-                }
-            </mat-select>
+      @if (form.controls.image.value; as file) {
+      <span class="image-filename">{{ file.name }}</span>
+      }
 
-            @if (loadingStores()) {
-            <mat-hint>Cargando tiendas...</mat-hint>
-            } @else if (!stores()) {
-            <mat-hint>No se pudieron cargar las tiendas.</mat-hint>
-            }
-        </mat-form-field>
+      <small class="image-hint">JPG, PNG o WebP. Máximo 5 MB.</small>
 
-    </mat-dialog-content>
+      @if (form.controls.image.hasError('invalidImage')) {
+      <small class="image-error">Selecciona una imagen válida de máximo 5 MB.</small>
+      } @else if (form.controls.image.hasError('required') && form.controls.image.touched) {
+      <small class="image-error">La imagen es obligatoria.</small>
+      }
+    </div>
 
-    <mat-dialog-actions align="end">
-        <button mat-button type="button" mat-dialog-close [disabled]="loading()">
-            Cancelar
-        </button>
+  </mat-dialog-content>
 
-        <button mat-flat-button type="submit" [disabled]="loading() || loadingStores() || !stores()">
-            @if (loading()) {
-            <mat-spinner diameter="18"></mat-spinner>
-            Guardando...
-            } @else {
-            Guardar
-            }
-        </button>
-    </mat-dialog-actions>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close [disabled]="loading()">
+      Cancelar
+    </button>
+    <button mat-flat-button type="submit"
+      [disabled]="loading() || loadingStores() || !stores() || (isEditing && form.pristine)">
+      @if (loading()) {
+      <mat-spinner diameter="18"></mat-spinner>
+      Guardando...
+      } @else {
+      Guardar
+      }
+    </button>
+  </mat-dialog-actions>
 </form>
+
