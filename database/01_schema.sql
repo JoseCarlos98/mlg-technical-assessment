@@ -30,21 +30,23 @@ CREATE TABLE Products (
     Stock INT NOT NULL CHECK (Stock >= 0)
 );
 GO
+
 CREATE TABLE ProductStores (
     ProductId INT NOT NULL,
     StoreId INT NOT NULL,
-    AssignedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
+    AssignedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
     PRIMARY KEY (ProductId, StoreId),
     FOREIGN KEY (ProductId) REFERENCES Products(Id),
     FOREIGN KEY (StoreId) REFERENCES Stores(Id)
 );
 GO
+
 CREATE TABLE CustomerProducts (
     Id INT IDENTITY(1,1) PRIMARY KEY,
     CustomerId INT NOT NULL,
     ProductId INT NOT NULL,
     Quantity INT NOT NULL CHECK (Quantity >= 1),
-    PurchasedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
+    PurchasedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
     FOREIGN KEY (CustomerId) REFERENCES Customers(Id),
     FOREIGN KEY (ProductId) REFERENCES Products(Id)
 );
