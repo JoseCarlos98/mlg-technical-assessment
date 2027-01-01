@@ -1,0 +1,87 @@
+<app-module-header title="Mi carrito"></app-module-header>
+
+@if (items().length) {
+  <div class="cart-layout">
+    <section class="cart-items">
+
+      @for (item of items(); track item.product.id) {
+        <article class="cart-item">
+          <div class="item-info">
+            <span class="item-code">{{ item.product.code }}</span>
+            <h2>{{ item.product.description }}</h2>
+            <span>{{ item.product.price | currency:'MXN':'symbol-narrow' }} por unidad</span>
+          </div>
+
+          <div class="quantity-control">
+            <button
+              mat-icon-button
+              type="button"
+              aria-label="Reducir cantidad"
+              [disabled]="loading() || item.quantity <= 1"
+              (click)="updateQuantity(item.product.id, item.quantity - 1)">
+              <mat-icon>remove</mat-icon>
+            </button>
+
+            <span>{{ item.quantity }}</span>
+
+            <button
+              mat-icon-button
+              type="button"
+              aria-label="Aumentar cantidad"
+              [disabled]="loading() || item.quantity >= item.product.stock"
+              (click)="updateQuantity(item.product.id, item.quantity + 1)">
+              <mat-icon>add</mat-icon>
+            </button>
+          </div>
+
+          <strong class="item-total">
+            {{ item.product.price * item.quantity | currency:'MXN':'symbol-narrow' }}
+          </strong>
+
+          <button
+            mat-icon-button
+            type="button"
+            class="delete-button"
+            aria-label="Quitar artículo"
+            [disabled]="loading()"
+            (click)="remove(item.product.id)">
+            <mat-icon>delete_outline</mat-icon>
+          </button>
+        </article>
+      }
+
+    </section>
+
+    <aside class="cart-summary">
+      <h2>Resumen de compra</h2>
+
+      <div class="summary-row">
+        <span>Artículos</span>
+        <strong>{{ totalItems() }}</strong>
+      </div>
+
+      <div class="summary-row summary-total">
+        <span>Total</span>
+        <strong>{{ total() | currency:'MXN':'symbol-narrow' }}</strong>
+      </div>
+
+      <button mat-flat-button type="button" [disabled]="loading()" (click)="checkout()">
+        @if (loading()) {
+          <mat-spinner diameter="18"></mat-spinner>
+          Procesando compra...
+        } @else {
+          {{ isLoggedIn() ? 'Confirmar compra' : 'Iniciar sesión para comprar' }}
+        }
+      </button>
+
+      <a mat-button routerLink="/catalogo">Seguir comprando</a>
+    </aside>
+  </div>
+} @else {
+  <div class="empty-cart">
+    <mat-icon>shopping_cart</mat-icon>
+    <h2>Tu carrito está vacío</h2>
+    <a mat-flat-button routerLink="/catalogo">Explorar catálogo</a>
+  </div>
+}
+

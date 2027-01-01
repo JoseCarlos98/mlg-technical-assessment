@@ -1,1 +1,91 @@
-<h1>Catálogo de artículos</h1>
+<app-module-header title="Catálogo de artículos"></app-module-header>
+
+<div class="filters" [formGroup]="filters">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Buscar artículos</mat-label>
+    <input matInput formControlName="search" placeholder="Código o descripción">
+    <mat-icon matSuffix>search</mat-icon>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Tienda</mat-label>
+    <mat-select formControlName="storeId">
+      <mat-option [value]="null">Todas las tiendas</mat-option>
+
+      @for (store of stores(); track store.id) {
+        <mat-option [value]="store.id">{{ store.branchName }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Disponibilidad</mat-label>
+    <mat-select formControlName="inStock">
+      <mat-option [value]="null">Todos</mat-option>
+      <mat-option [value]="true">Con existencias</mat-option>
+      <mat-option [value]="false">Sin existencias</mat-option>
+    </mat-select>
+  </mat-form-field>
+</div>
+
+@if (loading()) {
+  <div class="catalog-state" role="status">
+    <mat-spinner diameter="36"></mat-spinner>
+    <span>Cargando artículos...</span>
+  </div>
+} @else {
+  <div class="product-grid">
+    @for (product of data(); track product.id) {
+      <mat-card appearance="outlined" class="product-card">
+
+        <div class="product-image">
+          @if (failedImages().includes(product.id)) {
+            <mat-icon>inventory_2</mat-icon>
+          } @else {
+            <img
+              [src]="product.imageUrl"
+              [alt]="product.description"
+              loading="lazy"
+              (error)="onImageError(product.id)">
+          }
+        </div>
+
+        <mat-card-content class="product-content">
+          <span class="product-code">{{ product.code }}</span>
+          <h2>{{ product.description }}</h2>
+          <span class="product-price">{{ product.price | currency:'MXN':'symbol-narrow' }}</span>
+
+          <span class="product-stock" [class.out-of-stock]="product.stock === 0">
+            {{ product.stock > 0 ? product.stock + ' disponibles' : 'Agotado' }}
+          </span>
+        </mat-card-content>
+
+        <mat-card-actions class="product-actions">
+          <button mat-flat-button type="button" [disabled]="product.stock === 0" (click)="addToCart(product)">
+            <mat-icon>add_shopping_cart</mat-icon>
+            Agregar al carrito
+          </button>
+        </mat-card-actions>
+
+      </mat-card>
+    } @empty {
+      <div class="catalog-state">
+        <mat-icon>inventory_2</mat-icon>
+        <span>No se encontraron artículos.</span>
+      </div>
+    }
+  </div>
+}
+
+@if (pagination(); as page) {
+  <mat-paginator
+    [length]="page.total"
+    [pageIndex]="page.page - 1"
+    [pageSize]="page.limit"
+    [pageSizeOptions]="[12, 24, 48]"
+    [disabled]="loading()"
+    [showFirstLastButtons]="true"
+    (page)="onPageChange($event)"
+    aria-label="Paginación del catálogo">
+  </mat-paginator>
+}

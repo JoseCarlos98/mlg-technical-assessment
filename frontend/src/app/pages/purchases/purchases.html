@@ -1,0 +1,17 @@
+<app-module-header title="Mis compras"></app-module-header>
+
+<div class="filters">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Buscar compras</mat-label>
+    <input matInput [formControl]="searchControl" placeholder="Código o descripción">
+    <mat-icon matSuffix>search</mat-icon>
+  </mat-form-field>
+</div>
+
+<app-data-table
+  [data]="data()"
+  [columns]="columns"
+  [pagination]="pagination()"
+  [loading]="loading()"
+  (pageChange)="onPageChange($event)">
+</app-data-table>
